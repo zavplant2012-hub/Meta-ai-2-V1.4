@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Meta Ai 2",
+  "short_name": "Meta Ai 2",
+  "description": "Meta Ai 2 is a friendly AI companion for chatting, creating artwork, Meta Quest, TVS1 Google TV stick, Sony HT-S20R soundbar, and Roblox.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "categories": ["utilities", "entertainment", "social"],
+  "theme_color": "#020617",
+  "background_color": "#020617",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

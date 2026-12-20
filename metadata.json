@@ -1,0 +1,6 @@
+{
+  "name": "Meta 2",
+  "description": "Meta 2 is a friendly, helpful, and fun AI companion for chatting and getting tips on the TVS1 Google TV stick, Sony HT-S20R 5.1 soundbar, and Roblox on Google TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

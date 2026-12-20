@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#020617" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Meta Ai 2" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <title>Meta Ai 2</title>
+    <meta
+      name="description"
+      content="Meta Ai 2 is your friendly AI companion for chatting, creating pictures, and getting tips on your TVS1 Google TV stick, Sony HT-S20R soundbar, Roblox, and Meta Quest."
+    />
+    <meta property="og:title" content="Meta Ai 2" />
+    <meta
+      property="og:description"
+      content="Meta Ai 2 is your friendly AI companion for chatting, creating pictures, and getting tips on your TVS1 Google TV stick, Sony HT-S20R soundbar, Roblox, and Meta Quest."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @keyframes meta2-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .meta2-boot-splash {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: #020617;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        padding: 24px;
+      }
+      .meta2-boot-splash[data-boot-theme='light'] {
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      .meta2-boot-spinner {
+        width: 24px;
+        height: 24px;
+        border-radius: 9999px;
+        border: 2.5px solid rgba(99, 102, 241, 0.25);
+        border-top-color: #6366f1;
+        animation: meta2-spin 0.8s linear infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="meta2-boot-splash" class="meta2-boot-splash">
+        <img
+          src="/pwa-192x192.png"
+          alt="Meta Ai 2"
+          width="72"
+          height="72"
+          style="border-radius: 20px; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25)"
+        />
+        <div style="text-align: center">
+          <div style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em">Meta Ai 2</div>
+          <div style="font-size: 12px; opacity: 0.65; margin-top: 2px">v1.1 · Starting up...</div>
+        </div>
+        <div class="meta2-boot-spinner" aria-hidden="true"></div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        window.__META2_BOOTED__ = false;
+
+        try {
+          var savedRaw = window.localStorage && localStorage.getItem('meta2_settings_v1');
+          var splashEl = document.getElementById('meta2-boot-splash');
+          if (savedRaw && splashEl) {
+            var parsed = JSON.parse(savedRaw);
+            if (parsed && parsed.appearance === 'light') {
+              splashEl.setAttribute('data-boot-theme', 'light');
+            }
+          }
+        } catch (e) {}
+
+        function clearLegacyCachesAndReload() {
+          try {
+            if (window.sessionStorage && sessionStorage.getItem('meta2_boot_recovered') === '1') {
+              return false;
+            }
+            if (window.sessionStorage) {
+              sessionStorage.setItem('meta2_boot_recovered', '1');
+            }
+          } catch (e) {}
+
+          var tasks = [];
+          if ('caches' in window) {
+            tasks.push(
+              caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }).catch(function () {})
+            );
+          }
+          if ('serviceWorker' in navigator) {
+            tasks.push(
+              navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+              }).catch(function () {})
+            );
+          }
+          Promise.all(tasks).finally(function () {
+            window.location.reload();
+          });
+          return true;
+        }
+
+        function showRecoveryFallback() {
+          var root = document.getElementById('root');
+          if (!root || window.__META2_BOOTED__) return;
+          root.innerHTML =
+            '<div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#020617;padding:20px;font-family:system-ui,sans-serif;color:#f8fafc">' +
+            '<div style="max-width:340px;width:100%;background:#0f172a;border:1px solid #1e293b;border-radius:24px;padding:24px;text-align:center">' +
+            '<img src="/pwa-192x192.png" alt="Meta Ai 2" width="56" height="56" style="border-radius:16px;margin:0 auto 12px;display:block" />' +
+            '<h1 style="margin:0 0 8px;font-size:18px;font-weight:700">Connection interrupted</h1>' +
+            '<p style="margin:0 0 18px;font-size:13px;color:#94a3b8;line-height:1.5">Meta Ai 2 could not finish loading. Check your internet connection and tap Retry.</p>' +
+            '<button id="meta2-recover-btn" type="button" style="width:100%;min-height:46px;border:0;border-radius:12px;background:#4f46e5;color:#fff;font-size:14px;font-weight:600;cursor:pointer">Retry Loading</button>' +
+            '</div></div>';
+          var btn = document.getElementById('meta2-recover-btn');
+          if (btn) {
+            btn.addEventListener('click', function () {
+              try { sessionStorage.removeItem('meta2_boot_recovered'); } catch (e) {}
+              clearLegacyCachesAndReload();
+            });
+          }
+        }
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (reg) {
+              reg.update().catch(function () {});
+            }
+          }).catch(function () {});
+
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (!window.__META2_BOOTED__) {
+              clearLegacyCachesAndReload();
+            }
+          });
+        }
+
+        window.addEventListener('error', function (event) {
+          var target = event && event.target;
+          if (!window.__META2_BOOTED__ && target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+            if (!clearLegacyCachesAndReload()) {
+              showRecoveryFallback();
+            }
+          }
+        }, true);
+
+        window.setTimeout(function () {
+          if (!window.__META2_BOOTED__) {
+            if (!clearLegacyCachesAndReload()) {
+              showRecoveryFallback();
+            }
+          }
+        }, 7000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

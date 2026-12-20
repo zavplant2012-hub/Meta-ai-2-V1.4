@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg-grad-m" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#262629" />
+      <stop offset="100%" stop-color="#19191B" />
+    </linearGradient>
+
+    <radialGradient id="petal-m-0" cx="40%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#F66BFF" />
+      <stop offset="55%" stop-color="#BA4DFF" />
+      <stop offset="100%" stop-color="#7B46F8" />
+    </radialGradient>
+    <radialGradient id="petal-m-1" cx="45%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#F85BFF" />
+      <stop offset="55%" stop-color="#C844FF" />
+      <stop offset="100%" stop-color="#7E42F5" />
+    </radialGradient>
+    <radialGradient id="petal-m-2" cx="40%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#D261FF" />
+      <stop offset="55%" stop-color="#8A4EFF" />
+      <stop offset="100%" stop-color="#5B48F2" />
+    </radialGradient>
+    <radialGradient id="petal-m-3" cx="40%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#8E6BFF" />
+      <stop offset="55%" stop-color="#6B54FF" />
+      <stop offset="100%" stop-color="#4F44E8" />
+    </radialGradient>
+    <radialGradient id="petal-m-4" cx="40%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#7C6AFF" />
+      <stop offset="55%" stop-color="#6052FF" />
+      <stop offset="100%" stop-color="#4A42E6" />
+    </radialGradient>
+    <radialGradient id="petal-m-5" cx="40%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#A66EFF" />
+      <stop offset="55%" stop-color="#7453FF" />
+      <stop offset="100%" stop-color="#5346ED" />
+    </radialGradient>
+    <radialGradient id="petal-m-6" cx="40%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#EA70FF" />
+      <stop offset="55%" stop-color="#A954FF" />
+      <stop offset="100%" stop-color="#6C49F4" />
+    </radialGradient>
+  </defs>
+
+  <rect x="0" y="0" width="512" height="512" fill="url(#bg-grad-m)" />
+
+  <!-- Scaled to 76% inside central safe zone for Android maskable cropping -->
+  <g transform="translate(256 256) scale(0.76)">
+    <g transform="rotate(-8) translate(0 -126) rotate(-26)">
+      <ellipse cx="0" cy="0" rx="38" ry="54" fill="url(#petal-m-0)" />
+    </g>
+    <g transform="rotate(43.4) translate(0 -126) rotate(-26)">
+      <ellipse cx="0" cy="0" rx="38" ry="54" fill="url(#petal-m-1)" />
+    </g>
+    <g transform="rotate(94.8) translate(0 -126) rotate(-26)">
+      <ellipse cx="0" cy="0" rx="38" ry="54" fill="url(#petal-m-2)" />
+    </g>
+    <g transform="rotate(146.3) translate(0 -126) rotate(-26)">
+      <ellipse cx="0" cy="0" rx="38" ry="54" fill="url(#petal-m-3)" />
+    </g>
+    <g transform="rotate(197.7) translate(0 -126) rotate(-26)">
+      <ellipse cx="0" cy="0" rx="38" ry="54" fill="url(#petal-m-4)" />
+    </g>
+    <g transform="rotate(249.1) translate(0 -126) rotate(-26)">
+      <ellipse cx="0" cy="0" rx="38" ry="54" fill="url(#petal-m-5)" />
+    </g>
+    <g transform="rotate(300.6) translate(0 -126) rotate(-26)">
+      <ellipse cx="0" cy="0" rx="38" ry="54" fill="url(#petal-m-6)" />
+    </g>
+  </g>
+</svg>

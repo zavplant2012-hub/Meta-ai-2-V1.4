@@ -1,0 +1,278 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isOwner(userId) && request.auth.token.email_verified == true;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'handle',
+          'photoURL',
+          'helioVoiceName',
+          'helioVoiceEnabled',
+          'appearance',
+          'accentColour',
+          'notificationsEnabled',
+          'teenSafetyMode',
+          'likenessFriendlyGreeting',
+          'metaAiLinked',
+          'metaAiHandle',
+          'savedLocations',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'handle',
+          'photoURL',
+          'chatModel',
+          'helioVoiceName',
+          'helioVoiceSpeed',
+          'helioVoiceEnabled',
+          'appearance',
+          'accentColour',
+          'notificationsEnabled',
+          'teenSafetyMode',
+          'likenessFriendlyGreeting',
+          'metaAiLinked',
+          'metaAiHandle',
+          'savedLocations',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.email is string
+        && data.email.size() <= 256
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 64
+        && data.handle is string
+        && data.handle.size() >= 2
+        && data.handle.size() <= 32
+        && data.handle.matches('^@[a-zA-Z0-9._-]+$')
+        && data.photoURL is string
+        && data.photoURL.size() <= 512
+        && (!('chatModel' in data) || (data.chatModel is string && data.chatModel.size() <= 32 && data.chatModel in ['default', 'muse-spark-1.3']))
+        && data.helioVoiceName in ['Puck', 'Charon', 'Kore', 'Fenrir', 'Zephyr']
+        && (!('helioVoiceSpeed' in data) || (data.helioVoiceSpeed is int && data.helioVoiceSpeed >= 35 && data.helioVoiceSpeed <= 75))
+        && data.helioVoiceEnabled is bool
+        && data.appearance in ['light', 'dark']
+        && data.accentColour in ['default', 'blue', 'violet', 'emerald', 'rose']
+        && data.notificationsEnabled is bool
+        && data.teenSafetyMode is bool
+        && data.likenessFriendlyGreeting is bool
+        && data.metaAiLinked is bool
+        && data.metaAiHandle is string
+        && data.metaAiHandle.size() <= 32
+        && data.savedLocations is list
+        && data.savedLocations.size() <= 20
+        && (
+          data.savedLocations.size() == 0
+          || (data.savedLocations[0] is string && data.savedLocations[0].size() <= 64)
+        )
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidThread(data, userId, threadId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'title',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'title',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == threadId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.messageCount is int
+        && data.messageCount >= 0
+        && data.messageCount <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, userId, threadId, messageId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'threadId',
+          'role',
+          'content',
+          'hasScreenShare',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'threadId',
+          'role',
+          'content',
+          'hasScreenShare',
+          'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == messageId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidId(data.threadId)
+        && data.threadId == threadId
+        && data.role in ['user', 'assistant']
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 20000
+        && data.hasScreenShare is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'displayName',
+          'handle',
+          'photoURL',
+          'chatModel',
+          'helioVoiceName',
+          'helioVoiceSpeed',
+          'helioVoiceEnabled',
+          'appearance',
+          'accentColour',
+          'notificationsEnabled',
+          'teenSafetyMode',
+          'likenessFriendlyGreeting',
+          'metaAiLinked',
+          'metaAiHandle',
+          'savedLocations',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      match /threads/{threadId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(threadId);
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(threadId)
+          && isValidThread(incoming(), userId, threadId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            exists(/databases/$(database)/documents/users/$(userId))
+            || existsAfter(/databases/$(database)/documents/users/$(userId))
+          );
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(threadId)
+          && isValidThread(incoming(), userId, threadId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'messageCount',
+            'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(threadId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(threadId)
+            && isValidId(messageId);
+
+          allow list: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(threadId)
+            && resource.data.ownerId == request.auth.uid;
+
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(threadId)
+            && isValidId(messageId)
+            && isValidMessage(incoming(), userId, threadId, messageId)
+            && incoming().createdAt == request.time
+            && (
+              exists(/databases/$(database)/documents/users/$(userId)/threads/$(threadId))
+              || existsAfter(/databases/$(database)/documents/users/$(userId)/threads/$(threadId))
+            );
+
+          allow update: if false;
+          allow delete: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(threadId)
+            && isValidId(messageId);
+        }
+      }
+    }
+  }
+}
